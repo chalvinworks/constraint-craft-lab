@@ -37,6 +37,11 @@ export const App: React.FC = () => {
   const liveCount = useMemo(() => getLiveExperimentsCount(), []);
   const totalCount = REGISTERED_EXPERIMENTS.length;
 
+  const featuredExperiment = useMemo(
+    () => REGISTERED_EXPERIMENTS.find((e) => e.isLive) ?? REGISTERED_EXPERIMENTS[0],
+    [],
+  );
+
   useEffect(() => {
     const onHashChange = () => {
       const hash = window.location.hash.replace(/^#/, '');
@@ -58,6 +63,13 @@ export const App: React.FC = () => {
     } else {
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
     }
+  };
+
+  const handleScrollToCatalog = () => {
+    window.requestAnimationFrame(() => {
+      const el = document.getElementById('catalog-section');
+      el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   };
 
   const handleToggleBookmark = (id: string) => {
@@ -133,13 +145,17 @@ export const App: React.FC = () => {
       <ShellHeader
         liveCount={liveCount}
         totalCount={totalCount}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
+        bookmarkedCount={bookmarkedIds.size}
         activeFilter={activeFilter}
         onFilterChange={setActiveFilter}
-        counts={filterCounts}
-        showControls={!selectedExperiment}
+        showHero={!selectedExperiment}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
         onBrandClick={() => handleSelectExperiment(null)}
+        onOpenFeatured={() => handleSelectExperiment(featuredExperiment.id)}
+        onScrollToCatalog={handleScrollToCatalog}
+        featuredTitle={featuredExperiment.title}
+        featuredDay={featuredExperiment.day}
       />
 
       <main className="shell-main">
@@ -157,6 +173,11 @@ export const App: React.FC = () => {
           <DayGrid
             experiments={filteredExperiments}
             bookmarkedIds={bookmarkedIds}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            activeFilter={activeFilter}
+            onFilterChange={setActiveFilter}
+            counts={filterCounts}
             onToggleBookmark={handleToggleBookmark}
             onSelectExperiment={(id) => handleSelectExperiment(id)}
             onResetFilters={() => {
